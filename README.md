@@ -12,7 +12,7 @@ Computer Engineering undergrad at Süleyman Demirel University, building across 
 - **Data & Signal Processing:** Python, PyTorch, NumPy, SciPy, Pandas, Matplotlib, Seaborn, Scikit-Learn
 - **Hardware & Co-Design:** SystemVerilog, Verilog, Yosys, Verilator, Xilinx Vivado
 - **Backend & Data:** FastAPI, Node.js, Express, MongoDB, Redis, MySQL, MS SQL Server
-- **Frontend & Mobile:** React, Tailwind CSS, Kotlin, Swift
+- **Frontend:** React, Tailwind CSS
 - **DevSecOps & Testing:** Docker, Nginx, Linux, Bash, Pytest, Grafana k6, OWASP ZAP, Trivy
 
 ### Links
