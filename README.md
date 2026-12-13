@@ -23,3 +23,6 @@
 - [CircuitVR Live](https://circuit-vr.vercel.app)
 
 ![Profile Views](https://api.visitorbadge.io/api/visitors?path=YigitEXP&label=VIEWS&labelColor=%23333333&countColor=%230077b5&style=flat)
+![MIT-BIH Clones](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/YigitEXP/0fad18a493699b3b735570aa8a14f086/raw/mit-bih_clones.json)
+![CircuitVR Clones](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/YigitEXP/0fad18a493699b3b735570aa8a14f086/raw/circuitvr_clones.json)
+![Valvitor Clones](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/YigitEXP/0fad18a493699b3b735570aa8a14f086/raw/valvitor_clones.json)

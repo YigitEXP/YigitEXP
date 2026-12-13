@@ -1,0 +1,61 @@
+name: Track Cumulative Repo Clones
+
+on:
+  schedule:
+    - cron: "0 21 * * *" # Her gece 00:00 (TSI)
+  workflow_dispatch:
+
+jobs:
+  update-clones:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch and Accumulate Clones
+        env:
+          GH_TOKEN: ${{ secrets.TRAFFIC_TOKEN || vars.TRAFFIC_TOKEN }}
+          GIST_ID: ${{ secrets.GIST_ID || vars.GIST_ID }}
+        run: |
+          python3 - << 'EOF'
+          import json, os, urllib.request
+
+          token = os.environ["GH_TOKEN"]
+          gist_id = os.environ["GIST_ID"]
+          owner = "YigitEXP"
+          repos = ["MIT-BIH", "CircuitVR", "Valvitor"]
+          headers = {
+              "Authorization": f"Bearer {token}",
+              "Accept": "application/vnd.github+json",
+              "User-Agent": "YigitEXP-Clone-Tracker"
+          }
+
+          def api_req(url, method="GET", body=None):
+              data = json.dumps(body).encode("utf-8") if body else None
+              req = urllib.request.Request(url, data=data, headers=headers, method=method)
+              with urllib.request.urlopen(req) as resp:
+                  return json.loads(resp.read().decode("utf-8"))
+
+          gist = api_req(f"https://api.github.com/gists/{gist_id}")
+          raw_hist = gist["files"].get("history.json", {}).get("content", "{}")
+          history = json.loads(raw_hist or "{}")
+
+          patch_files = {}
+          for repo in repos:
+              traffic = api_req(f"https://api.github.com/repos/{owner}/{repo}/traffic/clones")
+              repo_hist = history.setdefault(repo, {})
+              for item in traffic.get("clones", []):
+                  repo_hist[item["timestamp"]] = item["count"]
+
+              total_clones = sum(repo_hist.values())
+              badge_payload = {
+                  "schemaVersion": 1,
+                  "label": f"{repo} clones",
+                  "message": str(total_clones),
+                  "color": "0077b5"
+              }
+              patch_files[f"{repo.lower()}_clones.json"] = {
+                  "content": json.dumps(badge_payload)
+              }
+
+          patch_files["history.json"] = {"content": json.dumps(history, indent=2)}
+          api_req(f"https://api.github.com/gists/{gist_id}", method="PATCH", body={"files": patch_files})
+          print("Klon istatistikleri guncellendi:", {r: sum(history[r].values()) for r in repos})
+          EOF
