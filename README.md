@@ -1,5 +1,30 @@
 # Yiğit Can Aktürk
 
+<div align="center">
+<table>
+  <thead>
+    <tr>
+      <th colspan="3" width="900" align="center">
+        <a href="https://github.com/YigitEXP?tab=repositories"><img height="32" alt="Total Clones" src="https://img.shields.io/endpoint?style=for-the-badge&url=https://gist.githubusercontent.com/YigitEXP/0fad18a493699b3b735570aa8a14f086/raw/total_clones.json" /></a>&nbsp;&nbsp;&nbsp;<img height="32" alt="Profile Views" src="https://api.visitorbadge.io/api/visitors?path=YigitEXP&label=PROFILE%20VIEWS&labelColor=%2322272e&countColor=%230077b5&style=flat" />
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td width="33%" align="center">
+        <a href="https://github.com/YigitEXP/mitbih-quantization-norm-benchmark"><img height="22" alt="MIT-BIH Clones" src="https://img.shields.io/endpoint?style=for-the-badge&url=https://gist.githubusercontent.com/YigitEXP/0fad18a493699b3b735570aa8a14f086/raw/mit-bih_clones.json" /></a>
+      </td>
+      <td width="34%" align="center">
+        <a href="https://github.com/YigitEXP/CircuitVR"><img height="22" alt="CircuitVR Clones" src="https://img.shields.io/endpoint?style=for-the-badge&url=https://gist.githubusercontent.com/YigitEXP/0fad18a493699b3b735570aa8a14f086/raw/circuitvr_clones.json" /></a>
+      </td>
+      <td width="33%" align="center">
+        <a href="https://github.com/YigitEXP/valvitor-releases"><img height="22" alt="Valvitor Clones" src="https://img.shields.io/endpoint?style=for-the-badge&url=https://gist.githubusercontent.com/YigitEXP/0fad18a493699b3b735570aa8a14f086/raw/valvitor_clones.json" /></a>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
 **Hardware-Software Co-Design** & **Edge AI** engineer focused on bridging quantized deep learning models and silicon execution. I take raw biosignal and telemetry pipelines from fixed-point quantization to synthesized FPGA datapaths, backed by automated verification and hardened system infrastructure.
 
 *Computer Engineering (3rd Year) @ Süleyman Demirel University*
@@ -21,8 +46,3 @@
 ### Links
 - [LinkedIn](https://www.linkedin.com/in/yi%C4%9Fit-can-akt%C3%BCrk-6b48262b6/)
 - [CircuitVR Live](https://circuit-vr.vercel.app)
-
-![Profile Views](https://api.visitorbadge.io/api/visitors?path=YigitEXP&label=VIEWS&labelColor=%23333333&countColor=%230077b5&style=flat)
-![MIT-BIH Clones](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/YigitEXP/0fad18a493699b3b735570aa8a14f086/raw/mit-bih_clones.json)
-![CircuitVR Clones](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/YigitEXP/0fad18a493699b3b735570aa8a14f086/raw/circuitvr_clones.json)
-![Valvitor Clones](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/YigitEXP/0fad18a493699b3b735570aa8a14f086/raw/valvitor_clones.json)

@@ -15,7 +15,7 @@ jobs:
           GIST_ID: ${{ secrets.GIST_ID || vars.GIST_ID }}
         run: |
           python3 - << 'EOF'
-          import json, os, urllib.request
+          import json, os, urllib.error, urllib.request
 
           token = os.environ["GH_TOKEN"]
           gist_id = os.environ["GIST_ID"]
@@ -23,7 +23,7 @@ jobs:
           badge_groups = {
               "MIT-BIH": ["mitbih-quantization-norm-benchmark"],
               "CircuitVR": ["CircuitVR"],
-              "Valvitor": ["Valvitor", "valvitor-releases"]
+              "Valvitor": ["Valvitor", "valvitor-releases", "valvitor_ios"]
           }
           headers = {
               "Authorization": f"Bearer {token}",
@@ -37,27 +37,81 @@ jobs:
               with urllib.request.urlopen(req) as resp:
                   return json.loads(resp.read().decode("utf-8"))
 
+          all_repos = set()
+          for base_url in (
+              "https://api.github.com/user/repos?affiliation=owner&per_page=100",
+              f"https://api.github.com/users/{owner}/repos?type=owner&per_page=100",
+          ):
+              page = 1
+              while True:
+                  try:
+                      batch = api_req(f"{base_url}&page={page}")
+                  except urllib.error.HTTPError:
+                      break
+                  if not batch:
+                      break
+                  for r in batch:
+                      if r.get("owner", {}).get("login", "").lower() == owner.lower():
+                          all_repos.add(r["name"])
+                  if len(batch) < 100:
+                      break
+                  page += 1
+
+          for group_repos in badge_groups.values():
+              all_repos.update(group_repos)
+
           gist = api_req(f"https://api.github.com/gists/{gist_id}")
           raw_hist = gist["files"].get("history.json", {}).get("content", "{}")
           history = json.loads(raw_hist or "{}")
 
-          patch_files = {}
+          for repo in sorted(all_repos):
+              try:
+                  traffic = api_req(f"https://api.github.com/repos/{owner}/{repo}/traffic/clones")
+              except urllib.error.HTTPError as e:
+                  print(f"Uyari: {repo} trafik verisi alinamadi ({e.code})")
+                  continue
+              repo_hist = {k: v for k, v in history.get(repo, {}).items() if v > 0}
+              for item in traffic.get("clones", []):
+                  if item["count"] > 0:
+                      repo_hist[item["timestamp"]] = item["count"]
+              if repo_hist:
+                  history[repo] = repo_hist
+
+          grand_total = sum(
+              sum(ts_map.values())
+              for ts_map in history.values()
+              if isinstance(ts_map, dict)
+          )
+
+          patch_files = {
+              "total_clones.json": {
+                  "content": json.dumps({
+                      "schemaVersion": 1,
+                      "label": "TOTAL CLONES",
+                      "message": str(grand_total),
+                      "labelColor": "22272e",
+                      "color": "0077b5",
+                      "namedLogo": "github",
+                      "logoColor": "white"
+                  })
+              }
+          }
+
           totals = {}
           for badge_name, repo_list in badge_groups.items():
-              total_clones = 0
-              for repo in repo_list:
-                  traffic = api_req(f"https://api.github.com/repos/{owner}/{repo}/traffic/clones")
-                  repo_hist = history.setdefault(repo, {})
-                  for item in traffic.get("clones", []):
-                      repo_hist[item["timestamp"]] = item["count"]
-                  total_clones += sum(repo_hist.values())
-
-              totals[badge_name] = total_clones
+              group_total = sum(
+                  sum(history.get(r, {}).values())
+                  for r in repo_list
+              )
+              totals[badge_name] = group_total
               badge_payload = {
                   "schemaVersion": 1,
                   "label": f"{badge_name} clones",
-                  "message": str(total_clones),
-                  "color": "0077b5"
+                  "message": str(group_total),
+                  "labelColor": "22272e",
+                  "color": "0077b5",
+                  "namedLogo": "github",
+                  "logoColor": "white"
               }
               patch_files[f"{badge_name.lower()}_clones.json"] = {
                   "content": json.dumps(badge_payload)
@@ -65,5 +119,5 @@ jobs:
 
           patch_files["history.json"] = {"content": json.dumps(history, indent=2)}
           api_req(f"https://api.github.com/gists/{gist_id}", method="PATCH", body={"files": patch_files})
-          print("Klon istatistikleri guncellendi:", totals)
+          print(f"Toplam klon ({len(all_repos)} repo): {grand_total} | Vitrin:", totals)
           EOF
