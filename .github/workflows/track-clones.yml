@@ -20,7 +20,11 @@ jobs:
           token = os.environ["GH_TOKEN"]
           gist_id = os.environ["GIST_ID"]
           owner = "YigitEXP"
-          repos = ["MIT-BIH", "CircuitVR", "Valvitor"]
+          badge_groups = {
+              "MIT-BIH": ["mitbih-quantization-norm-benchmark"],
+              "CircuitVR": ["CircuitVR"],
+              "Valvitor": ["Valvitor", "valvitor-releases"]
+          }
           headers = {
               "Authorization": f"Bearer {token}",
               "Accept": "application/vnd.github+json",
@@ -38,24 +42,28 @@ jobs:
           history = json.loads(raw_hist or "{}")
 
           patch_files = {}
-          for repo in repos:
-              traffic = api_req(f"https://api.github.com/repos/{owner}/{repo}/traffic/clones")
-              repo_hist = history.setdefault(repo, {})
-              for item in traffic.get("clones", []):
-                  repo_hist[item["timestamp"]] = item["count"]
+          totals = {}
+          for badge_name, repo_list in badge_groups.items():
+              total_clones = 0
+              for repo in repo_list:
+                  traffic = api_req(f"https://api.github.com/repos/{owner}/{repo}/traffic/clones")
+                  repo_hist = history.setdefault(repo, {})
+                  for item in traffic.get("clones", []):
+                      repo_hist[item["timestamp"]] = item["count"]
+                  total_clones += sum(repo_hist.values())
 
-              total_clones = sum(repo_hist.values())
+              totals[badge_name] = total_clones
               badge_payload = {
                   "schemaVersion": 1,
-                  "label": f"{repo} clones",
+                  "label": f"{badge_name} clones",
                   "message": str(total_clones),
                   "color": "0077b5"
               }
-              patch_files[f"{repo.lower()}_clones.json"] = {
+              patch_files[f"{badge_name.lower()}_clones.json"] = {
                   "content": json.dumps(badge_payload)
               }
 
           patch_files["history.json"] = {"content": json.dumps(history, indent=2)}
           api_req(f"https://api.github.com/gists/{gist_id}", method="PATCH", body={"files": patch_files})
-          print("Klon istatistikleri guncellendi:", {r: sum(history[r].values()) for r in repos})
+          print("Klon istatistikleri guncellendi:", totals)
           EOF
